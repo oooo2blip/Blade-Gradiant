@@ -173,12 +173,13 @@ class BaseEnemy(RigidBody):
                 self.animator.change_state(AnimationState.ATTACK, force_reset=True)
             return
             
-        if abs(self.vel_x) > 0.1:
+        move_threshold = 0.5
+        if abs(self.vel_x) > move_threshold:
             if self.animator.current_state != AnimationState.WALK:
-                self.animator.change_state(AnimationState.WALK)
+                self.animator.change_state(AnimationState.WALK, force_reset=True)
         else:
             if self.animator.current_state != AnimationState.IDLE:
-                self.animator.change_state(AnimationState.IDLE)
+                self.animator.change_state(AnimationState.IDLE, force_reset=True)
                 
     def take_damage(self, damage: float, knockback_dir: int = 1):
         if self.is_invincible or self.is_dead:
