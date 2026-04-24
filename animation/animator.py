@@ -69,6 +69,12 @@ class Animator:
         self.frame_timer = 0
         self.animation_finished = False
         
+    def _get_loop_start_index(self) -> int:
+        for i, frame in enumerate(self.current_keyframes):
+            if frame.is_loop:
+                return i
+        return 0
+        
     def update(self, delta_time: float):
         if not self.current_keyframes:
             return
@@ -83,10 +89,7 @@ class Animator:
             if self.current_frame_index >= len(self.current_keyframes):
                 last_frame = self.current_keyframes[-1]
                 if last_frame.is_loop:
-                    for i, frame in enumerate(self.current_keyframes):
-                        if frame.is_loop:
-                            self.current_frame_index = i
-                            break
+                    self.current_frame_index = self._get_loop_start_index()
                 else:
                     self.current_frame_index = len(self.current_keyframes) - 1
                     self.animation_finished = True
@@ -96,10 +99,23 @@ class Animator:
             return {}
             
         current_frame = self.current_keyframes[self.current_frame_index]
-        next_index = (self.current_frame_index + 1) % len(self.current_keyframes)
         
         if len(self.current_keyframes) == 1:
             return current_frame.body_pose.copy()
+            
+        if self.animation_finished:
+            return current_frame.body_pose.copy()
+            
+        is_last_frame = self.current_frame_index == len(self.current_keyframes) - 1
+        current_frame = self.current_keyframes[self.current_frame_index]
+        
+        if is_last_frame:
+            if current_frame.is_loop:
+                next_index = self._get_loop_start_index()
+            else:
+                return current_frame.body_pose.copy()
+        else:
+            next_index = self.current_frame_index + 1
             
         next_frame = self.current_keyframes[next_index]
         
