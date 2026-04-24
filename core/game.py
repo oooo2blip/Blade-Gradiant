@@ -24,13 +24,14 @@ class Game:
         
     def run(self):
         while self.running:
-            frame_time = self.clock.tick(self.settings.FPS) / 1000.0
-            self.accumulator += frame_time
+            raw_ms = self.clock.tick(self.settings.FPS)
+            frame_ratio = raw_ms / 16.67  # 归一化到 60fps 基准帧
+            self.accumulator += frame_ratio
             
             self._handle_events()
             
-            # 固定时间步长更新
-            if self.accumulator >= self.FIXED_DT:
+            # 固定时间步长：物理更新始终以 dt=1.0 执行
+            while self.accumulator >= self.FIXED_DT:
                 self.delta_time = self.FIXED_DT
                 self._update()
                 self.accumulator -= self.FIXED_DT
