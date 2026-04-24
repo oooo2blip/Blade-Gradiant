@@ -21,7 +21,8 @@ class Game:
         
     def run(self):
         while self.running:
-            self.delta_time = self.clock.tick(self.settings.FPS) / 16.67
+            self.clock.tick(self.settings.FPS)
+            self.delta_time = 1.0
             
             self._handle_events()
             self._update()
