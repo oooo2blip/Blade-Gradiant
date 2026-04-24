@@ -4,6 +4,8 @@ from .states.play_state import PlayState
 from config.settings import Settings
 
 class Game:
+    FIXED_DT = 1.0
+    
     def __init__(self, settings: Settings):
         self.settings = settings
         self.screen = pygame.display.set_mode((settings.SCREEN_WIDTH, settings.SCREEN_HEIGHT))
@@ -11,6 +13,7 @@ class Game:
         self.clock = pygame.time.Clock()
         self.running = True
         self.delta_time = 0
+        self.accumulator = 0.0
         
         self.state_manager = StateManager()
         self._init_states()
@@ -21,11 +24,17 @@ class Game:
         
     def run(self):
         while self.running:
-            self.clock.tick(self.settings.FPS)
-            self.delta_time = 1.0
+            frame_time = self.clock.tick(self.settings.FPS) / 1000.0
+            self.accumulator += frame_time
             
             self._handle_events()
-            self._update()
+            
+            # 固定时间步长更新
+            if self.accumulator >= self.FIXED_DT:
+                self.delta_time = self.FIXED_DT
+                self._update()
+                self.accumulator -= self.FIXED_DT
+            
             self._render()
             
     def _handle_events(self):

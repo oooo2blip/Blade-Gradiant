@@ -45,7 +45,8 @@ class RigidBody:
                 if self.vel_y >= 0:
                     platform_rect = platform.get_rect()
                     if rect.colliderect(platform_rect):
-                        if (rect.bottom - self.vel_y) <= platform_rect.top + 5:
+                        prev_bottom = rect.bottom - (self.vel_y * 1.0)
+                        if prev_bottom <= platform_rect.top + 5:
                             self.y = platform_rect.top - self.height
                             self.vel_y = 0
                             self.is_grounded = True
