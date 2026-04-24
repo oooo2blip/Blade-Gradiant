@@ -58,11 +58,7 @@ class PlayState(BaseState):
         
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_LEFT or event.key == pygame.K_a:
-                self.player.move_left()
-            elif event.key == pygame.K_RIGHT or event.key == pygame.K_d:
-                self.player.move_right()
-            elif event.key == pygame.K_UP or event.key == pygame.K_w or event.key == pygame.K_SPACE:
+            if event.key == pygame.K_UP or event.key == pygame.K_w or event.key == pygame.K_SPACE:
                 self.player.jump()
             elif event.key == pygame.K_j or event.key == pygame.K_z:
                 self.player.attack()
@@ -71,12 +67,24 @@ class PlayState(BaseState):
             elif event.key == pygame.K_l or event.key == pygame.K_c:
                 self.player.dodge()
         elif event.type == pygame.KEYUP:
-            if event.key in [pygame.K_LEFT, pygame.K_a, pygame.K_RIGHT, pygame.K_d]:
-                self.player.stop_move()
-            elif event.key in [pygame.K_UP, pygame.K_w, pygame.K_SPACE]:
+            if event.key in [pygame.K_UP, pygame.K_w, pygame.K_SPACE]:
                 self.player.cancel_jump()
                 
+    def _update_input(self):
+        keys = pygame.key.get_pressed()
+        
+        move_left = keys[pygame.K_LEFT] or keys[pygame.K_a]
+        move_right = keys[pygame.K_RIGHT] or keys[pygame.K_d]
+        
+        if move_left and not move_right:
+            self.player.move_left()
+        elif move_right and not move_left:
+            self.player.move_right()
+        else:
+            self.player.stop_move()
+                
     def update(self, delta_time: float):
+        self._update_input()
         self.player.update(delta_time, self.platforms)
         self.camera.follow(self.player)
         

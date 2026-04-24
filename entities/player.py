@@ -268,34 +268,41 @@ class Player(RigidBody):
             return
             
         if self.is_in_hitstun:
+            if self.animator.current_state != AnimationState.HIT:
+                self.animator.change_state(AnimationState.HIT, force_reset=True)
             return
             
         if self.is_dashing:
+            if self.animator.current_state != AnimationState.DASH:
+                self.animator.change_state(AnimationState.DASH, force_reset=True)
             return
             
         if self.is_dodging:
+            if self.animator.current_state != AnimationState.DODGE:
+                self.animator.change_state(AnimationState.DODGE, force_reset=True)
             return
             
         if self.is_attacking:
+            if self.animator.current_state != AnimationState.ATTACK:
+                self.animator.change_state(AnimationState.ATTACK, force_reset=True)
             return
             
         if not self.is_grounded:
             if self.vel_y < 0:
                 if self.animator.current_state != AnimationState.JUMP:
-                    self.animator.change_state(AnimationState.JUMP)
+                    self.animator.change_state(AnimationState.JUMP, force_reset=True)
             else:
                 if self.animator.current_state != AnimationState.FALL:
-                    self.animator.change_state(AnimationState.FALL)
+                    self.animator.change_state(AnimationState.FALL, force_reset=True)
             return
             
-        if self.move_direction != 0:
+        move_threshold = 0.5
+        if abs(self.vel_x) > move_threshold:
             if self.animator.current_state != AnimationState.WALK:
-                self.animator.change_state(AnimationState.WALK)
+                self.animator.change_state(AnimationState.WALK, force_reset=True)
         else:
-            if self.animator.current_state not in [AnimationState.IDLE, AnimationState.WALK]:
-                self.animator.change_state(AnimationState.IDLE)
-            elif self.move_direction == 0 and self.animator.current_state == AnimationState.WALK:
-                self.animator.change_state(AnimationState.IDLE)
+            if self.animator.current_state != AnimationState.IDLE:
+                self.animator.change_state(AnimationState.IDLE, force_reset=True)
                 
     def _update_afterimages(self, delta_time: float):
         for afterimage in self.afterimages[:]:
