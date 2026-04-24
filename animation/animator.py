@@ -96,12 +96,28 @@ class Animator:
             return {}
             
         current_frame = self.current_keyframes[self.current_frame_index]
-        next_index = (self.current_frame_index + 1) % len(self.current_keyframes)
         
         if len(self.current_keyframes) == 1:
             return current_frame.body_pose.copy()
-            
-        next_frame = self.current_keyframes[next_index]
+        
+        if self.animation_finished:
+            return current_frame.body_pose.copy()
+        
+        next_index = self.current_frame_index + 1
+        is_last_frame = next_index >= len(self.current_keyframes)
+        
+        if is_last_frame:
+            if current_frame.is_loop:
+                loop_start_index = 0
+                for i, frame in enumerate(self.current_keyframes):
+                    if frame.is_loop:
+                        loop_start_index = i
+                        break
+                next_frame = self.current_keyframes[loop_start_index]
+            else:
+                return current_frame.body_pose.copy()
+        else:
+            next_frame = self.current_keyframes[next_index]
         
         progress = self.frame_timer / max(current_frame.duration, 1)
         return self._interpolate_pose(current_frame.body_pose, next_frame.body_pose, progress)
