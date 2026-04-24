@@ -10,7 +10,11 @@ class Game:
         pygame.display.set_caption(settings.TITLE)
         self.clock = pygame.time.Clock()
         self.running = True
-        self.delta_time = 0
+        
+        self.TARGET_FPS = settings.FPS
+        self.FIXED_TIMESTEP = 1.0
+        self.MAX_ACCUMULATED = 5.0
+        self.accumulator = 0.0
         
         self.state_manager = StateManager()
         self._init_states()
@@ -21,10 +25,21 @@ class Game:
         
     def run(self):
         while self.running:
-            self.delta_time = self.clock.tick(self.settings.FPS) / 16.67
+            raw_dt = self.clock.tick(self.TARGET_FPS)
             
             self._handle_events()
-            self._update()
+            
+            scaling_factor = raw_dt / 16.67
+            
+            self.accumulator += scaling_factor
+            
+            if self.accumulator > self.MAX_ACCUMULATED:
+                self.accumulator = self.MAX_ACCUMULATED
+            
+            while self.accumulator >= self.FIXED_TIMESTEP:
+                self._update(self.FIXED_TIMESTEP)
+                self.accumulator -= self.FIXED_TIMESTEP
+            
             self._render()
             
     def _handle_events(self):
@@ -36,8 +51,8 @@ class Game:
                     self.running = False
             self.state_manager.handle_event(event)
             
-    def _update(self):
-        self.state_manager.update(self.delta_time)
+    def _update(self, delta_time: float):
+        self.state_manager.update(delta_time)
         
     def _render(self):
         self.screen.fill(self.settings.COLORS['DARK_GRAY'])
